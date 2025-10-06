@@ -617,6 +617,20 @@ class LeRobotSingleDataset(Dataset):
             # Get the data corresponding to each key in the modality
             for key in self.modality_keys[modality]:
                 data[key] = self.get_data_by_modality(trajectory_id, modality, key, base_index)
+        
+        HACK = False
+        if HACK:
+            # T+1 state
+            # HACK: use (t+1 state - t state) as gt action(delta qpos)
+            # get t:t+17 state
+            t_0_17_left_arm_state = np.vstack([self.get_data_by_modality(trajectory_id, "state", "state.left_arm_qpos", idx) for idx in range(base_index, base_index+17)])
+            t_0_17_right_arm_state = np.vstack([self.get_data_by_modality(trajectory_id, "state", "state.right_arm_qpos", idx) for idx in range(base_index, base_index+17)])
+            t_0_16_left_arm_delta_action = t_0_17_left_arm_state[:16] - t_0_17_left_arm_state[1:]
+            t_0_16_right_arm_delta_action = t_0_17_right_arm_state[:16] - t_0_17_right_arm_state[1:]
+                    
+            data['action.left_arm_delta_qpos'] = t_0_16_left_arm_delta_action
+            data['action.right_arm_delta_qpos'] = t_0_16_right_arm_delta_action
+            
         return data
 
     def get_trajectory_data(self, trajectory_id: int) -> pd.DataFrame:
