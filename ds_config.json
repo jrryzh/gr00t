@@ -1,0 +1,17 @@
+{
+    "train_micro_batch_size_per_gpu": "auto",
+    "gradient_accumulation_steps": 1,
+    "zero_optimization": {
+      "stage": 2,
+      "allgather_bucket_size": 5e8,
+      "reduce_scatter": true,
+      "contiguous_gradients": true,
+      "overlap_comm": true
+    },
+    "bf16": { "enabled": true },
+    "activation_checkpointing": {
+      "partition_activations": true,
+      "contiguous_memory_optimization": true
+    }
+  }
+  
