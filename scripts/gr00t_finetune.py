@@ -72,7 +72,7 @@ class ArgsConfig:
     """Number of steps between saving checkpoints."""
 
     # Model parameters
-    base_model_path: str = "/mnt/petrelfs/zhangjinyu/model_zoo/nvidia/GR00T-N1.5-3B"
+    base_model_path: str = "/inspire/hdd/project/robot-learning-system/zhangjinyu-253108120325/ckpts/GR00T-N1.5-3B"
     """Path or HuggingFace model ID for the base model."""
 
     tune_llm: bool = False

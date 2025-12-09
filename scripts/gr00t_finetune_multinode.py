@@ -316,25 +316,45 @@ def launch_single_node_torchrun(config):
     print("Launching (single-node) torchrun:", " ".join(cmd))
     os.execvp(cmd[0], cmd)      # 用 exec 替换当前进程，避免多余子进程
 
+
+# slurm version
+# if __name__ == "__main__":
+#     # 1️⃣ 解析 CLI
+#     config = tyro.cli(ArgsConfig)
+
+#     # 2️⃣ 设备/参数检查
+#     config.num_gpus = int(config.num_gpus)           # 防止字符串
+#     available = torch.cuda.device_count()
+#     assert 0 < config.num_gpus <= available, f"num_gpus={config.num_gpus}, but only {available} visible"
+
+#     # 3️⃣ 决定启动路径
+#     if already_distributed():
+#         # 已由 torchrun/srun 启动 → 直接进入主程序
+#         print("[INFO] Detected distributed environment.")
+#         main(config)
+
+#     elif config.num_gpus == 1:
+#         print("[INFO] Single-GPU mode (no torchrun).")
+#         main(config)
+
+#     else:
+#         # 单机多卡 → 本脚本生成 torchrun（1 节点）
+#         launch_single_node_torchrun(config)
+
 if __name__ == "__main__":
-    # 1️⃣ 解析 CLI
+    # Parse arguments
     config = tyro.cli(ArgsConfig)
 
-    # 2️⃣ 设备/参数检查
-    config.num_gpus = int(config.num_gpus)           # 防止字符串
+    # GPU sanity check
+    config.num_gpus = int(config.num_gpus)
     available = torch.cuda.device_count()
-    assert 0 < config.num_gpus <= available, f"num_gpus={config.num_gpus}, but only {available} visible"
+    assert config.num_gpus <= available, f"Requested {config.num_gpus} GPUs but only {available} available."
 
-    # 3️⃣ 决定启动路径
+    # ❗永远不再自动 torchrun，由外部决定 (torch.distributed.run)
     if already_distributed():
-        # 已由 torchrun/srun 启动 → 直接进入主程序
-        print("[INFO] Detected distributed environment.")
+        print("[INFO] Distributed mode detected → running main()")
+        print(f"[INFO] RANK={os.getenv('RANK')} WORLD_SIZE={os.getenv('WORLD_SIZE')}")
         main(config)
-
-    elif config.num_gpus == 1:
-        print("[INFO] Single-GPU mode (no torchrun).")
-        main(config)
-
     else:
-        # 单机多卡 → 本脚本生成 torchrun（1 节点）
-        launch_single_node_torchrun(config)
+        print("[INFO] Single process mode → running main()")
+        main(config)
